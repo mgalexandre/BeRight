@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { ask } from "@tauri-apps/plugin-dialog";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { setupAppMenu } from "./appMenu";
-import PageBar from "./components/PageBar";
 import TitleBar from "./components/TitleBar";
 import PresentPage from "./pages/PresentPage";
 import SheetPage from "./pages/SheetPage";
@@ -50,14 +49,16 @@ export default function App() {
   }, [projectName, dirty]);
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-page={activePage}>
       <TitleBar />
       <main className="page-container">
+        <span className="page-glow page-glow-write" />
+        <span className="page-glow page-glow-sheet" />
+        <span className="page-glow page-glow-present" />
         <WritePage active={activePage === "write"} />
         <SheetPage active={activePage === "sheet"} />
         <PresentPage active={activePage === "present"} />
       </main>
-      <PageBar />
     </div>
   );
 }

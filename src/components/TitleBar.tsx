@@ -1,5 +1,6 @@
 import { newProject, openProject, saveProject } from "../project/fileOps";
 import { useAppStore } from "../store/appStore";
+import PageSwitcher from "./PageSwitcher";
 
 export default function TitleBar() {
   const projectName = useAppStore((s) => s.projectName);
@@ -7,17 +8,25 @@ export default function TitleBar() {
 
   return (
     <header className="title-bar" data-tauri-drag-region>
-      <span className="title-bar-brand" data-tauri-drag-region>
-        BeRight
+      <span className="title-bar-left" data-tauri-drag-region>
+        <span className="title-bar-mark" data-tauri-drag-region />
+        <span className="title-bar-project" data-tauri-drag-region>
+          {projectName}
+        </span>
+        <span
+          className={dirty ? "title-bar-dirty title-bar-dirty-on" : "title-bar-dirty"}
+          title={dirty ? "Unsaved changes" : "Saved"}
+        />
       </span>
-      <span className="title-bar-project" data-tauri-drag-region>
-        {projectName}
-        {dirty && <span className="title-bar-dirty" title="Unsaved changes" />}
-      </span>
+
+      <PageSwitcher />
+
       <span className="title-bar-actions">
         <button onClick={() => void newProject()}>New</button>
         <button onClick={() => void openProject()}>Open</button>
-        <button onClick={() => void saveProject()}>Save</button>
+        <button className="title-bar-save" onClick={() => void saveProject()}>
+          Save
+        </button>
       </span>
     </header>
   );
