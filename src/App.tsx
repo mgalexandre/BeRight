@@ -1,51 +1,63 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import { invoke } from "@tauri-apps/api/core";
-import "./App.css";
+import { useEffect } from "react";
+import { ask } from "@tauri-apps/plugin-dialog";
+import { getCurrentWindow } from "@tauri-apps/api/window";
+import { setupAppMenu } from "./appMenu";
+import PageBar from "./components/PageBar";
+import TitleBar from "./components/TitleBar";
+import PresentPage from "./pages/PresentPage";
+import SheetPage from "./pages/SheetPage";
+import WritePage from "./pages/WritePage";
+import { useAppStore } from "./store/appStore";
+import "./styles.css";
 
-function App() {
-  const [greetMsg, setGreetMsg] = useState("");
-  const [name, setName] = useState("");
+let shellInitialized = false;
 
-  async function greet() {
-    // Learn more about Tauri commands at https://tauri.app/develop/calling-rust/
-    setGreetMsg(await invoke("greet", { name }));
-  }
+export default function App() {
+  const activePage = useAppStore((s) => s.activePage);
+  const projectName = useAppStore((s) => s.projectName);
+  const dirty = useAppStore((s) => s.dirty);
+  const filePath = useAppStore((s) => s.filePath);
+
+  useEffect(() => {
+    if (shellInitialized) return;
+    shellInitialized = true;
+
+    void setupAppMenu();
+    void getCurrentWindow().onCloseRequested(async (event) => {
+      if (!useAppStore.getState().dirty) return;
+      const discard = await ask(
+        "You have unsaved changes. Quit without saving?",
+        {
+          title: "Unsaved Changes",
+          kind: "warning",
+          okLabel: "Quit",
+          cancelLabel: "Cancel",
+        },
+      );
+      if (!discard) event.preventDefault();
+    });
+  }, []);
+
+  // Keep the recent-files submenu in sync after open/save.
+  useEffect(() => {
+    if (filePath) void setupAppMenu();
+  }, [filePath]);
+
+  useEffect(() => {
+    void getCurrentWindow().setTitle(
+      `${projectName}${dirty ? " — Edited" : ""}`,
+    );
+  }, [projectName, dirty]);
 
   return (
-    <main className="container">
-      <h1>Welcome to Tauri + React</h1>
-
-      <div className="row">
-        <a href="https://vite.dev" target="_blank">
-          <img src="/vite.svg" className="logo vite" alt="Vite logo" />
-        </a>
-        <a href="https://tauri.app" target="_blank">
-          <img src="/tauri.svg" className="logo tauri" alt="Tauri logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <p>Click on the Tauri, Vite, and React logos to learn more.</p>
-
-      <form
-        className="row"
-        onSubmit={(e) => {
-          e.preventDefault();
-          greet();
-        }}
-      >
-        <input
-          id="greet-input"
-          onChange={(e) => setName(e.currentTarget.value)}
-          placeholder="Enter a name..."
-        />
-        <button type="submit">Greet</button>
-      </form>
-      <p>{greetMsg}</p>
-    </main>
+    <div className="app-shell">
+      <TitleBar />
+      <main className="page-container">
+        <WritePage active={activePage === "write"} />
+        <SheetPage active={activePage === "sheet"} />
+        <PresentPage active={activePage === "present"} />
+      </main>
+      <PageBar />
+    </div>
   );
 }
-
-export default App;
