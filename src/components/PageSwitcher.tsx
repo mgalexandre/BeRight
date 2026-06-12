@@ -1,10 +1,11 @@
 import type { ReactNode } from "react";
+import { SegmentedControl } from "@/components/ui/segmented-control";
 import { useAppStore } from "../store/appStore";
 import type { PageId } from "../store/appStore";
 
-const PAGES: { id: PageId; label: string; icon: ReactNode }[] = [
+const PAGES: { value: PageId; label: string; icon: ReactNode }[] = [
   {
-    id: "write",
+    value: "write",
     label: "Write",
     icon: (
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
@@ -14,7 +15,7 @@ const PAGES: { id: PageId; label: string; icon: ReactNode }[] = [
     ),
   },
   {
-    id: "sheet",
+    value: "sheet",
     label: "Sheet",
     icon: (
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">
@@ -24,7 +25,7 @@ const PAGES: { id: PageId; label: string; icon: ReactNode }[] = [
     ),
   },
   {
-    id: "present",
+    value: "present",
     label: "Present",
     icon: (
       <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
@@ -37,30 +38,12 @@ const PAGES: { id: PageId; label: string; icon: ReactNode }[] = [
 export default function PageSwitcher() {
   const activePage = useAppStore((s) => s.activePage);
   const setActivePage = useAppStore((s) => s.setActivePage);
-  const activeIndex = PAGES.findIndex((p) => p.id === activePage);
 
   return (
-    <div className="switcher" role="tablist" aria-label="Pages">
-      <span
-        className="switcher-thumb"
-        style={{ transform: `translateX(${activeIndex * 100}%)` }}
-      />
-      {PAGES.map((page) => (
-        <button
-          key={page.id}
-          role="tab"
-          aria-selected={activePage === page.id}
-          className={
-            activePage === page.id
-              ? "switcher-tab switcher-tab-active"
-              : "switcher-tab"
-          }
-          onClick={() => setActivePage(page.id)}
-        >
-          <span className="switcher-tab-icon">{page.icon}</span>
-          {page.label}
-        </button>
-      ))}
-    </div>
+    <SegmentedControl
+      items={PAGES}
+      value={activePage}
+      onValueChange={setActivePage}
+    />
   );
 }
